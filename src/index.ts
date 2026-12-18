@@ -1,7 +1,10 @@
 import { App } from "@slack/bolt";
 import { config } from "dotenv";
+import { VercelReceiver } from "@vercel/slack-bolt";
 
 config();
+
+const receiver = new VercelReceiver();
 
 interface INatResponse {
     results: {
@@ -13,9 +16,11 @@ interface INatResponse {
 const app = new App({
     token: process.env.SLACK_BOLT_TOKEN!,
     signingSecret: process.env.SLACK_SIGNING_SECRET!,
+    receiver,
+    deferInitialization: true,
 });
 
-(async () =>{
+// (async () =>{
     app.event("member_joined_channel", async ({ event, say }) => {
         if (event.channel === process.env.CHANNEL_ID){
             const bird = await getrandombirb();
@@ -37,10 +42,10 @@ const app = new App({
         }
     });
 
-    await app.start(process.env.PORT || 3000);
+//     await app.start(process.env.PORT || 3000);
 
-    app.logger.info('Your slack bot is running!');
-})();
+//     app.logger.info('Your slack bot is running!');
+// })();
 
 async function getrandombirb(): Promise<string> {
     try {
@@ -50,8 +55,13 @@ async function getrandombirb(): Promise<string> {
         const data = (await response.json()) as INatResponse;
         const birds = data.results;
         const randomBird = birds[Math.floor(Math.random() * birds.length)];
+        if (!randomBird) {
+            return 'pigeon';
+        }
         return randomBird.preferred_common_name || randomBird.name;
     } catch (error) {
         return 'pigeon';
     }
 }
+
+export default { fetch:receiver.fetch };
