@@ -43,8 +43,8 @@ const app = new App({
     });
     app.event("member_left_channel", async ({ event, say }) => {
         if (event.channel === process.env.CHANNEL_ID){
-            const result = await say(
-                `The glass breaks as a ${bird} leaves us to ponder while we watch it fly free. We wish you farewell <@${event.user}>.`
+            await say(
+                `The glass breaks as a bird leaves us to ponder while we watch it fly free. We wish you farewell <@${event.user}>.`
             );
         }
     });
